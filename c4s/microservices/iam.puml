@@ -1,0 +1,24 @@
+@startuml
+!include  ../templates/C4_Component.puml
+
+Component(apig, "Api Gateway")
+
+Container_Boundary(iam, "IAM Service") {
+    Component(auth, "Auth Controller","", "Авторизация, аутентификация, регистрация, проверка токенов, смена пароля")
+    Component(user, "User Controller","", "Менеджмент пользователей для поддержки")
+    Component(smart_home, "Smart Home Controller","", "Данные об умных домах привязанных пользователю")
+
+    Rel(apig, auth, "Авторизация")
+    Rel(apig, user, "Менеджмент пользователей для поддержки")
+    Rel(apig, smart_home,"Получение данных об умных домах привязанных пользователю")
+}
+
+ContainerDb(db, "БД пользователей", "PostgresSQL")
+
+Rel(auth, db, "CRUD...Repository, etc.")
+Rel(user, db, "CRUD...Repository, etc.")
+Rel(smart_home, db, "CRUD...Repository, etc.")
+
+@enduml
+
+

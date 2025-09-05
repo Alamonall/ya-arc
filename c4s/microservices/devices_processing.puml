@@ -1,0 +1,21 @@
+@startuml
+!include  ../templates/C4_Component.puml
+
+ComponentQueue(queue, "Kafka")
+
+Container_Boundary(devices_processing, "Взаимодействие с устройствами") {
+    Component(processor, "Processor", "","Запускает команды на датчиках")
+
+    Rel(queue, processor, "Получение команд на выполнение", "REST")
+}
+
+System(smart_home, "Умный дом")
+
+Rel(processor, smart_home, "Запуск команд", "REST")
+
+Lay_D(devices_processing, smart_home)
+Lay_U(devices_processing, queue)
+
+@enduml
+
+

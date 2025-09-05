@@ -1,0 +1,25 @@
+@startuml
+!include  ./templates/C4_Context.puml
+
+Person(user, "Пользователь")
+
+System_Boundary(server, "Теплый дом") {
+    System_Boundary(users, "Пользователи", "Домен") {
+        System(iam, "Управление пользователями", "Поддомен")
+    }
+    System_Boundary(devices, "Управление устройствами", "Домен") {
+        System(devices_commands, "Запуск команд на устройствах", "Поддомен")
+        System(devices_mgm, "Редактирование устройств пользователя", "Поддомен")
+    }
+    System_Boundary(monitoring_devices,"Мониторинг устройств", "Домен") {
+        System(telemetry, "Работа с телеметрией", "Поддомен")
+        System(devices_events, "События устройств", "Поддомен")
+    }
+}
+
+System(smart_home, "Умный дом")
+
+Rel(user, server, "Просмотр температуры, работа с отоплением")
+Rel(server, smart_home, "Делает запросы к датчикам на просмотр температуры, откллючение, включение отопления")
+
+@enduml

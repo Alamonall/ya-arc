@@ -1,0 +1,21 @@
+@startuml
+!include  ../templates/C4_Component.puml
+
+Container_Boundary(telemetry, "Сервис сбора и хранения телеметрии") {
+    Component(controller, "Telemetry Controller", "","Получение данных о телеметрии")
+    Component(listener, "Telemetry Listener", "","Обрабатывает и сохраняет телеметрию")
+    Component(service, "Telemetry Service", "","Сервис для работы с телеметрией")
+
+    Rel(listener, service, "Сохранение телеметрии")
+    Rel(controller, service, "Получение телеметрии из БД", "REST", "Отдает данные пользователю")
+}
+
+ContainerDb(db, "БД")
+Rel(service, db, "R/W")
+
+Container(smart_home, "Умный дом")
+Rel(smart_home, listener, "Получение телеметрии",  "via EventBus")
+
+@enduml
+
+
