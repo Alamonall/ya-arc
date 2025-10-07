@@ -1,0 +1,43 @@
+@startuml
+!include  ./templates/C4_Context.puml
+!include  ./templates/C4_Container.puml
+
+Person(user, "Пользовтаель")
+
+System_Boundary(s1, "Server") {
+    Container(ui, "UI", "React")
+    Container(apig, "Api Gateway")
+
+    Container(iam, "Пользователь")
+    ContainerDb(iam_db, "Хранение данных о пользователях, домах", "PostgresSQL")
+    Rel(iam, iam_db, "R/W")
+
+    Container(devices_processing, "Взаимодействие с устройствами")
+
+    Container(devices_mgm, "Устройства")
+    ContainerDb(devices_mgm_db, "Хранение данных об устройствах", "PostgresSQL")
+    Rel(devices_mgm, devices_mgm_db, "R/W")
+
+    Container(telemetry, "Работа с телеметрией")
+    ContainerDb(telemetry_db, "Хранение телеметрия", "PostgresSQL")
+    Rel(telemetry, telemetry_db, "R/W")
+    
+    Rel(ui, apig, "Все запросы", "REST")
+    Rel(apig, iam, "Аутентификация, Авторизация, регистрация", "REST")
+    Rel(apig, devices_mgm, "CRUD устройств", "REST")
+    Rel(apig, telemetry, "Получить телеметрию(температуру)", "REST")
+    Rel(devices_processing, devices_mgm, "Получение инфы об устройствах", "via MessageBus")
+    Rel(apig, devices_processing, "Включение/выключение отопления", "via MessageBus")
+}
+
+
+System(smart_home, "Умный дом")
+Rel(devices_processing, smart_home, "Команды устройствам", "REST")
+Rel(smart_home, telemetry, "Телеметрия", "via EventBus")
+Rel(smart_home, devices_mgm, "Статус устройств", "via EventBus")
+
+Rel(user, ui, "Все запросы", "REST")
+
+@enduml
+
+

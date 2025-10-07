@@ -1,0 +1,75 @@
+@startuml
+!include  ./templates/C4_Context.puml
+!include  ./templates/C4_Container.puml
+
+Person(user, "Пользовтаель")
+
+System_Boundary(s1, "Server") {
+    Container(ui, "UI", "React")
+
+    ' Container(api, "Api Gateway")
+
+    Container(iam, "Пользователь")
+    ContainerDb(iam_db, "База данных пользователей", "PostgresSQL")
+    Rel(iam, iam_db, "R/W")
+
+    Container(scenarios, "Сценарии поведения")
+    ContainerDb(scenarios_db, "База данных сценариев", "PostgresSQL")
+    Rel(scenarios, scenarios_db, "R/W")
+
+    Container(devices, "Управление устройствами")
+
+    Container(heating, "Отопление", "CRUD, Берет адрес и прочую инфу по модулю")
+    ContainerDb(heating_db, "База данных отопления", "PostgresSQL")
+    Rel(heating, heating_db, "R/W")
+    
+    Container(light, "Свет", "CRUD, Берет адрес и прочую инфу по модулю")
+    ContainerDb(light_db, "База данных освещения", "PostgresSQL")
+    Rel(light, light_db, "R/W")
+
+    Container(camera, "Камера", "CRUD, Берет инфу, стримит, предоставляет запись")
+    ContainerDb(camera_db, "База данных камер", "PostgresSQL")
+    Rel(camera, camera_db, "R/W")
+    
+    Container(gate, "Ворота", "CRUD, Берет адрес и прочую инфу по модулю")
+    ContainerDb(gate_db, "База данных ворот", "PostgresSQL")
+    Rel(gate, gate_db, "R/W")
+    
+    Container(streaming, "АПИ для потока видео")
+
+    Rel(devices, heating, "CRUD устройств отопления")
+    Rel(devices, light, "CRUD устройств освещения")
+    Rel(devices, camera, "CRUD устройств камеры")
+    Rel(devices, gate, "CRUD устройств ворот")
+    Rel(ui, devices, "CRUD всех устройств")
+
+    Rel(ui, scenarios, "Менеджмент сценариев", "REST")
+    Rel(scenarios, heating, "Исполняет сценарий")
+    Rel(scenarios, light, "Исполняет сценарий")
+    Rel(scenarios, gate, "Исполняет сценарий")
+    Rel(scenarios, heating, "Исполняет сценарий")
+
+    Rel(ui, heating, "Управление отоплением")
+    Rel(ui, light, "Управление светом")
+    Rel(ui, camera, "Управление камераи")
+    Rel(ui, gate, "Управление воротами")
+    ' Rel(ui, api,"Все запросы", "REST")
+    Rel(ui, iam, "Аутентификация", "REST")
+    Rel(camera, streaming, "Видеопоток")
+    Rel(ui, streaming, "Видеопоток", "Stream")
+
+    Lay_D(ui, streaming)
+}
+
+Rel(user, ui, "Обращается", "REST, Stream")
+
+System(smart_home, "Умный дом")
+
+Rel(heating, smart_home, "Управление отоплением", "REST")
+Rel(light, smart_home, "Управление освещением", "REST")
+Rel(gate, smart_home, "Управление воротами", "REST")
+Rel(streaming, smart_home, "Доступ до камер", "REST")
+
+@enduml
+
+

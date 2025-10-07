@@ -1,0 +1,51 @@
+@startuml
+
+entity "User" {
+    *id: NUMBER
+    --
+    username: VARCHAR
+    password: VARCHAR
+    last_name: VARCHAR
+    middle_name: VARCHAR
+    first_name: VARCHAR
+}
+
+entity "House" {
+    *id: NUMBER
+    --
+    custom_name: VARCHAR
+    user_id: VARCHAR
+    ip_address: VARCHAR
+}
+
+entity "Device" {
+    *id: NUMBER
+    --
+    custom_name: VARCHAR
+    house_id: NUMBER
+    ip_address: VARCHAR
+    serial_number: VARCHAR
+    mac_address: VARCHAR
+    type_id: NUMBER
+    is_enabled: VARCHAR
+}
+
+entity "DeviceType" {
+    *id: NUMBER
+    --
+    name: VARCHAR
+}
+
+entity "Telemetry" {
+    *id: NUMBER
+    --
+    device_id: NUMBER
+    type: VARCHAR
+    temperature: JSONB
+}
+
+User "1" -- "*" House
+House "1 "-- "*" Device
+DeviceType "1" -- "*" Device
+Device "1" -- "*" Telemetry
+@enduml

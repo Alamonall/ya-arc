@@ -1,0 +1,157 @@
+asyncapi: '2.6.0'
+info:
+  title: Warm House Async API
+  version: '1.0.0'
+  description: AsyncAPI спецификация для взаимодействия устройств "Умного дома" с АИС "Теплый дом"
+servers:
+  kafkaBroker:
+    url: 'kafka-broker:9092'
+    protocol: kafka
+    description: Kafka брокер для обмена сообщениями
+
+channels:
+  devices.info:
+    description: Пользователь запрашивает инфу об устройствах
+    subscribe:
+      operationId: onDeviceInfoReceived
+      summary: Информация об устройствах
+      message:
+        $ref: '#/components/messages/deviceInfo'
+    bindings:
+      kafka:
+        topic: devices.info
+        bindingVersion: '0.4.0'
+        
+  devices.status:
+    description: Эвенты со статусом устройст
+    subscribe:
+      operationId: onDeviceStatusReceived
+      summary: Статус устройства
+      message:
+        $ref: '#/components/messages/devicesStatus'
+    bindings:
+      kafka:
+        topic: devices.status
+        bindingVersion: '0.4.0'
+
+  telemetry.data:
+    description: Эвенты с телеметрией устройств
+    subscribe:
+      operationId: onTelemetryDataReceived
+      message:
+        $ref: '#/components/messages/telemetryData'
+    bindings:
+      kafka:
+        topic: telemetry.data
+        bindingVersion: '0.4.0'
+
+  api.commands.heat_control:
+    description: Топик с командами для устройств для сервиса device_processing
+    subscribe:
+      operationId: onHeatControlCommand
+      message:
+        $ref: '#/components/messages/heatControlCommand'
+    bindings:
+      kafka:
+        topic: api.commands.heat_control
+        bindingVersion: '0.4.0'
+
+components:
+  messages:
+    deviceInfo:
+      name: deviceInfo
+      title: Device Information List
+      payload:
+        type: object
+        properties:
+          devices:
+            type: array
+            description: Массив устройств
+            items:
+              type: object
+              properties:
+                serialNumber:
+                  type: string
+                  description: Серийный номер устройства
+                deviceId:
+                  type: string
+                  description: Уникальный идентификатор устройства
+                ipAddress:
+                  type: string
+                  format: ipv4
+                  description: IP-адрес устройства
+                macAddress:
+                  type: string
+                  description: MAC-адрес устройства
+                status:
+                  type: string
+                  enum: [online, offline, error]
+                  description: Текущее состояние устройства
+                type: 
+                  type: string
+                  enum: [heating]
+                  description: Тип устройства
+              required:
+                - serialNumber
+                - deviceId
+                - ipAddress
+                - macAddress
+                - status
+                - type
+        required:
+          - devices
+
+    telemetryData:
+      name: telemetryData
+      title: Telemetry Data
+      payload:
+        type: object
+        properties:
+          serialNumber:
+            type: string
+            description: Серийный номер устройства
+          metrics:
+            type: object
+            description: JSON с метриками (JSONB)
+            additionalProperties: true
+          timestamp:
+            type: string
+            format: date-time
+            description: Время генерации данных
+        required:
+          - serialNumber
+          - metrics
+          - timestamp
+
+    devicesStatus:
+      name: devicesStatus
+      title: Devices Status
+      payload:
+        type: object
+        properties:
+          serialNumber:
+            type: string
+            description: Серийный номер устройства
+          status:
+            type: string
+            enum: [online, offline, error]
+            description: Текущее состояние устройства
+        required:
+          - serialNumber
+          - status
+
+    heatControlCommand:
+      name: heatControlCommand
+      title: Heat Control Command
+      payload:
+        type: object
+        properties:
+          deviceId:
+            type: string
+          action:
+            type: string
+            enum: [turn_on, turn_off]
+        required:
+          - userId
+          - action
+          - timestamp
